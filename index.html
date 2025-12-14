@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lebanon Guide | Restaurants, Attractions, Taxis</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#4b5563;
+      --line:#e5e7eb;
+      --soft:#f3f4f6;
+      --shadow:0 10px 24px rgba(17,24,39,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:linear-gradient(180deg,#ffffff,#fafafa);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    header{
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .title{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+    h1{margin:0;font-size:22px;line-height:1.2}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:90ch}
+
+    .controls{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .search{
+      flex:1;min-width:220px;display:flex;gap:10px;align-items:center;
+      background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px
+    }
+    .search input{width:100%;border:0;outline:none;background:transparent;font-size:16px}
+    .pill{
+      border:1px solid var(--line);background:#fff;padding:10px 12px;border-radius:999px;
+      font-size:14px;cursor:pointer
+    }
+    .pill[aria-pressed="true"]{background:#111827;color:#fff;border-color:#111827}
+
+    /* 2 lines, 3 columns for 6 cards */
+    .grid6{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media (max-width: 820px){ .grid6{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media (max-width: 520px){ .grid6{grid-template-columns:repeat(1,minmax(0,1fr))} }
+
+    .navcard{
+      display:flex;gap:12px;align-items:center;text-decoration:none;background:var(--card);
+      border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+      padding:12px;transition:transform .08s ease;min-width:0
+    }
+    .navcard:active{transform:scale(.99)}
+    .navimg{
+      width:78px;height:64px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);
+      background:var(--soft);overflow:hidden
+    }
+    .navimg img{width:100%;height:100%;object-fit:cover;display:block}
+    .navtxt{min-width:0}
+    .navtxt b{display:block;font-size:16px}
+    .navtxt span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+    .navgo{
+      margin-left:auto;font-weight:800;color:#1f2937;border:1px solid var(--line);
+      background:#fff;padding:8px 10px;border-radius:12px;white-space:nowrap
+    }
+
+    section{
+      margin-top:16px;background:var(--card);border:1px solid var(--line);
+      border-radius:var(--radius);box-shadow:var(--shadow);padding:14px
+    }
+    section h2{margin:0 0 6px;font-size:18px}
+    section p.lead{margin:0 0 12px;color:var(--muted);font-size:14px}
+
+    .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (max-width: 820px){ .items{grid-template-columns:repeat(1,minmax(0,1fr))} }
+
+    details.item{
+      border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden
+    }
+    details.item[open]{box-shadow:0 10px 20px rgba(17,24,39,.08)}
+    summary{
+      list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px
+    }
+    summary::-webkit-details-marker{display:none}
+    .thumb{
+      width:72px;height:56px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);
+      background:var(--soft);overflow:hidden
+    }
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .meta{min-width:0;flex:1}
+    .name{font-weight:900}
+    .tag{color:var(--muted);font-size:13px;margin-top:4px}
+    .chev{
+      margin-left:auto;width:34px;height:34px;border-radius:12px;border:1px solid var(--line);
+      background:#fff;display:grid;place-items:center;font-size:18px;color:#111827;flex:0 0 auto
+    }
+
+    .body{border-top:1px solid var(--line);padding:12px;background:#fcfcfc}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);
+      background:#fff;padding:10px 12px;border-radius:14px;font-weight:850;font-size:14px
+    }
+    .kvs{
+      display:grid;grid-template-columns:140px 1fr;gap:8px 12px;margin-top:10px;font-size:14px
+    }
+    .kvs div:nth-child(odd){color:var(--muted)}
+    .note{
+      margin-top:10px;color:var(--muted);font-size:13px;background:var(--soft);
+      border:1px solid var(--line);border-radius:14px;padding:10px 12px
+    }
+    footer{color:var(--muted);font-size:13px;padding:10px 2px 0;text-align:center}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div>
+          <h1>Lebanon Guide</h1>
+          <div class="sub">Added more restaurant options for each area. Tap any item to expand. Use “Open map” to confirm exact location and opening hours.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" role="search">
+          <span aria-hidden="true">🔎</span>
+          <input id="q" type="search" placeholder="Search restaurants, attractions, taxis..." />
+        </div>
+
+        <button class="pill" data-filter="all" aria-pressed="true">All</button>
+        <button class="pill" data-filter="restaurant" aria-pressed="false">Restaurants</button>
+        <button class="pill" data-filter="attraction" aria-pressed="false">Attractions</button>
+        <button class="pill" data-filter="taxi" aria-pressed="false">Taxis</button>
+      </div>
+
+      <div class="grid6" aria-label="Main categories">
+        <a class="navcard" href="#downtown">
+          <div class="navimg">
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Zaitunay_Bay%2C_Downtown_Beirut%2C_Lebanon.jpg/1280px-Zaitunay_Bay%2C_Downtown_Beirut%2C_Lebanon.jpg"
+              alt="Downtown Beirut" onerror="imgFallback(this)" />
+          </div>
+          <div class="navtxt"><b>Downtown Beirut</b><span>Waterfront and Solidere picks</span></div>
+          <span class="navgo">Open</span>
+        </a>
+
+        <a class="navcard" href="#beirut">
+          <div class="navimg">
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg"
+              alt="Beirut restaurants" onerror="imgFallback(this)" />
+          </div>
+          <div class="navtxt"><b>Beirut Areas</b><span>Achrafieh, Gemmayze, Hamra, Verdun</span></div>
+          <span class="navgo">Open</span>
+        </a>
+
+        <a class="navcard" href="#batroun">
+          <div class="navimg">
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Batroun_port_IMG_1038.jpg/1280px-Batroun_port_IMG_1038.jpg"
+              alt="Batroun" onerror="imgFallback(this)" />
+          </div>
+          <div class="navtxt"><b>Batroun</b><span>Old port, beach vibe, sunset food</span></div>
+          <span class="navgo">Open</span>
+        </a>
+
+        <a class="navcard" href="#byblos">
+          <div class="navimg">
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Byblos-harbor.jpg"
+              alt="Byblos" onerror="imgFallback(this)" />
+          </div>
+          <div class="navtxt"><b>Jbeil - Byblos</b><span>Harbor restaurants, old souks</span></div>
+          <span class="navgo">Open</span>
+        </a>
+
+        <a class="navcard" href="#attractions">
+          <div class="navimg">
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg/1280px-Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg"
+              alt="Attractions" onerror="imgFallback(this)" />
+          </div>
+          <div class="navtxt"><b>Attractions</b><span>Easy day trips near Beirut</span></div>
+          <span class="navgo">Open</span>
+        </a>
+
+        <a class="navcard" href="#taxis">
+          <div class="navimg">
+            <img loading="lazy" decoding="async"
+              src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='180'%3E%3Crect%20width='100%25'%20height='100%25'%20fill='%23f3f4f6'/%3E%3Cpath%20d='M55%20120h130l10-28c3-9-3-18-12-18H67c-9%200-15%209-12%2018l10%2028z'%20fill='%23111827'/%3E%3Crect%20x='72'%20y='62'%20width='96'%20height='28'%20rx='8'%20fill='%23111827'/%3E%3Ccircle%20cx='85'%20cy='128'%20r='14'%20fill='%23111827'/%3E%3Ccircle%20cx='165'%20cy='128'%20r='14'%20fill='%23111827'/%3E%3Ctext%20x='120'%20y='45'%20text-anchor='middle'%20font-family='Arial'%20font-size='22'%20fill='%23111827'%3ETaxi%3C/text%3E%3C/svg%3E"
+              alt="Taxi" />
+          </div>
+          <div class="navtxt"><b>Taxis</b><span>Simple, trusted options</span></div>
+          <span class="navgo">Open</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- DOWNTOWN -->
+    <section id="downtown" data-section="restaurant">
+      <h2>Downtown Beirut - Zaitunay Bay - Solidere</h2>
+      <p class="lead">More options added. These are generally visitor friendly.</p>
+
+      <div class="items">
+        <!-- Lebanese / Seafood -->
+        <details class="item" data-type="restaurant" data-name="Babel Bay">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese mezze" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Babel Bay</div><div class="tag">Lebanese, seafood friendly, waterfront</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Zaitunay Bay</div><div>Best for</div><div>Mezze, fish, sunset dinner</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Babel%20Bay%20Zaitunay%20Bay%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Em Sherif Sea Cafe">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese mezze" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Em Sherif Sea Café</div><div class="tag">High end Lebanese, very family friendly</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Waterfront zone</div><div>Best for</div><div>Full mezze experience, service</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Em%20Sherif%20Sea%20Cafe%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Al Sultan Brahim">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Grilled fish" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Al Sultan Brahim</div><div class="tag">Seafood, classic Lebanese fish restaurant</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut waterfront</div><div>Best for</div><div>Fresh fish, prawns, mezze</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al%20Sultan%20Brahim%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <!-- Casual / Easy -->
+        <details class="item" data-type="restaurant" data-name="Al Falamanki Downtown">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese food" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Al Falamanki (Downtown)</div><div class="tag">Lebanese casual, breakfast, relaxed</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Downtown</div><div>Best for</div><div>Breakfast, manakish, mezze</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al%20Falamanki%20Downtown%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="The Grand Cafe Downtown Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Italian_dish_with_pasta.jpg/1280px-Italian_dish_with_pasta.jpg" alt="Pasta" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">The Grand Café</div><div class="tag">Easy lunch, coffee, desserts</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Downtown</div><div>Best for</div><div>Light meals, coffee, desserts</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=The%20Grand%20Cafe%20Downtown%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Roadster Diner Downtown Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Hamburger_%2818222504386%29.jpg/1280px-Hamburger_%2818222504386%29.jpg" alt="Burger" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Roadster Diner (Downtown)</div><div class="tag">Very easy family option, burgers, salads</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Downtown</div><div>Best for</div><div>Kids friendly meals</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Roadster%20Diner%20Downtown%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Zaatar w Zeit Downtown Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Manakish_zaatar.jpg" alt="Manakish" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Zaatar w Zeit (Downtown)</div><div class="tag">Fast Lebanese, wraps, manakish</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Downtown</div><div>Best for</div><div>Quick lunch, easy order</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Zaatar%20w%20Zeit%20Downtown%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Le Gray Beirut Brasserie">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Steak_and_fries.jpg/1280px-Steak_and_fries.jpg" alt="Steak" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Le Gray (Hotel Dining)</div><div class="tag">Hotel dining, calm, easy for older guests</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Downtown</div><div>Best for</div><div>Comfort meals, quiet tables</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Le%20Gray%20Beirut%20restaurant">Open map</a></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- BEIRUT AREAS -->
+    <section id="beirut" data-section="restaurant">
+      <h2>Beirut Areas (Achrafieh - Gemmayze - Mar Mikhael - Hamra - Verdun)</h2>
+      <p class="lead">Added more choices across the main neighborhoods.</p>
+
+      <div class="items">
+        <!-- Achrafieh -->
+        <details class="item" data-type="restaurant" data-name="Mayrig Achrafieh">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Food" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Mayrig</div><div class="tag">Armenian Lebanese, family friendly, Achrafieh</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Achrafieh</div><div>Best for</div><div>Kebabs, hot dishes, calm dinner</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mayrig%20Achrafieh%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Abdel Wahab Achrafieh Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Abdel Wahab</div><div class="tag">Lebanese classics, good for hosting visitors</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Achrafieh</div><div>Best for</div><div>Mezze, grills, traditional vibe</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Abdel%20Wahab%20Achrafieh%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Leila Beirut Achrafieh">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Arabic_mezze.jpg" alt="Mezze" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Leila</div><div class="tag">Lebanese dining, polished and comfortable</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut</div><div>Best for</div><div>Mezze, grills, family dinners</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Leila%20restaurant%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Liza Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Liza Beirut</div><div class="tag">Upscale Lebanese, elegant atmosphere</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut</div><div>Best for</div><div>Mezze and service</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Liza%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <!-- Gemmayze / Mar Mikhael -->
+        <details class="item" data-type="restaurant" data-name="Tawlet Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Traditional" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Tawlet (Beirut)</div><div class="tag">Home style Lebanese, rotating dishes</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut</div><div>Best for</div><div>Local dishes and variety</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Tawlet%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Enab Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Arabic_mezze.jpg" alt="Mezze" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Enab Beirut</div><div class="tag">Lebanese, very popular, good for sharing</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Gemmayze / nearby</div><div>Best for</div><div>Mezze and grills</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Enab%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Couqley Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Steak_and_fries.jpg/1280px-Steak_and_fries.jpg" alt="Bistro" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Couqley</div><div class="tag">French bistro style, calm and cozy</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut</div><div>Best for</div><div>Bistro meals and desserts</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Couqley%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Le Chef Gemmayze">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese comfort" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Le Chef</div><div class="tag">Old Beirut classic, comfort dishes</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Gemmayze</div><div>Best for</div><div>Local comfort food</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Le%20Chef%20Gemmayze%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <!-- Hamra / Verdun -->
+        <details class="item" data-type="restaurant" data-name="Ferdinand Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Italian_dish_with_pasta.jpg/1280px-Italian_dish_with_pasta.jpg" alt="Bistro" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Ferdinand</div><div class="tag">Bistro style, good change from Lebanese</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Beirut</div><div>Best for</div><div>Comfort meals, desserts</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ferdinand%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="T Marbouta Hamra">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Manakish_zaatar.jpg" alt="Manakish" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">T Marbouta</div><div class="tag">Casual Lebanese, great for lunch</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Hamra</div><div>Best for</div><div>Easy plates, breakfast, wraps</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=T%20Marbouta%20Hamra">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Roadster Diner Hamra">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Hamburger_%2818222504386%29.jpg/1280px-Hamburger_%2818222504386%29.jpg" alt="Burger" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Roadster Diner (Hamra)</div><div class="tag">Very easy family option</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Hamra</div><div>Best for</div><div>Kids friendly meals</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Roadster%20Diner%20Hamra">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Cafe Younes Hamra">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/1280px-A_small_cup_of_coffee.JPG" alt="Coffee" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Café Younes</div><div class="tag">Coffee stop, easy and calm</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Hamra or multiple branches</div><div>Best for</div><div>Coffee break and light snacks</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Cafe%20Younes%20Beirut">Open map</a></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="note">If you tell me the family’s food preference (Lebanese only, mixed cuisines, no raw seafood, etc) I can reorder the lists to show the best matches first.</div>
+    </section>
+
+    <!-- BATROUN -->
+    <section id="batroun" data-section="restaurant">
+      <h2>Batroun Restaurants</h2>
+      <p class="lead">More coastal options added.</p>
+
+      <div class="items">
+        <details class="item" data-type="restaurant" data-name="Pierre and Friends Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Seafood" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Pierre & Friends</div><div class="tag">Seafood, Batroun old port</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Area</div><div>Batroun Old Port</div><div>Best for</div><div>Seafood, sunset seating</div></div>
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pierre%20and%20Friends%20Batroun">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Taiga Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Italian_dish_with_pasta.jpg/1280px-Italian_dish_with_pasta.jpg" alt="Restaurant" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Taiga</div><div class="tag">Modern dining, calmer vibe</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Taiga%20Batroun">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Colonel Beer Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Batroun_port_IMG_1038.jpg/1280px-Batroun_port_IMG_1038.jpg" alt="Batroun" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Colonel Beer</div><div class="tag">Casual famous Batroun stop</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Colonel%20Beer%20Batroun">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Orphee Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Seafood" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Orphée</div><div class="tag">Seafood option in Batroun area</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Orphee%20Batroun%20restaurant">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Fleur de Sel Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Seafood" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Fleur de Sel</div><div class="tag">Seafood style dining</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Fleur%20de%20Sel%20Batroun">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Sable Noir Batroun">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Batroun_port_IMG_1038.jpg/1280px-Batroun_port_IMG_1038.jpg" alt="Batroun port" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Sable Noir</div><div class="tag">Beach club restaurant vibe</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Sable%20Noir%20Batroun">Open map</a></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- BYBLOS -->
+    <section id="byblos" data-section="restaurant">
+      <h2>Jbeil - Byblos Restaurants</h2>
+      <p class="lead">More harbor and seaside options added.</p>
+
+      <div class="items">
+        <details class="item" data-type="restaurant" data-name="Bab El Mina Byblos">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Seafood" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Bab El Mina</div><div class="tag">Seafood, Byblos</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Bab%20El%20Mina%20Byblos">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Byblos Sur Mer">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Lebanese_M%C3%A9z%C3%A9_%284039076597%29.jpg" alt="Lebanese mezze" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Byblos Sur Mer</div><div class="tag">Seaside Lebanese, calm lunch option</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Byblos%20Sur%20Mer">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Pepe Abed Byblos">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Steak_and_fries.jpg/1280px-Steak_and_fries.jpg" alt="Restaurant" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Pepe Abed</div><div class="tag">Harbor dining vibe</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pepe%20Abed%20Byblos">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Feniqia Byblos">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Seafood" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Feniqia</div><div class="tag">Seafood option in Byblos area</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Feniqia%20Byblos%20restaurant">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Ahwak Byblos">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Byblos-harbor.jpg" alt="Byblos harbor" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Ahwak</div><div class="tag">Casual cafe, view focused</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ahwak%20Byblos">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="restaurant" data-name="Byblos Fishing Club">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Grilled_fish.jpg" alt="Fish" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Byblos Fishing Club (Harbor)</div><div class="tag">Seafood style stop near the harbor</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Byblos%20Fishing%20Club">Open map</a></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ATTRACTIONS -->
+    <section id="attractions" data-section="attraction">
+      <h2>Attractions and Day Trips (Near Beirut)</h2>
+      <p class="lead">Same list as before (with phone numbers already added).</p>
+
+      <div class="items">
+        <details class="item" data-type="attraction" data-name="Raouche Pigeon Rocks">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg/1280px-Pigeon_Rocks_of_Beirut%2C_Rock_of_Raouche%2C_Beirut%2C_Lebanon.jpg" alt="Pigeon Rocks" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Raouche - Pigeon Rocks</div><div class="tag">Beirut Corniche, very easy</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone (info)</div><div>+961 1 986001, +961 1 987979</div><div>Time</div><div>30 to 60 minutes</div></div>
+            <div class="row"><a class="btn" href="tel:+9611986001">Call +961 1 986001</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Raouche%20Pigeon%20Rocks%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="attraction" data-name="Jeita Grotto">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/0/09/Upper_Jeita_Grotto.jpg" alt="Jeita Grotto" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Jeita Grotto</div><div class="tag">Natural wonder, family friendly</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone</div><div>+961 9 220841</div><div>Time</div><div>2 to 3 hours</div></div>
+            <div class="row"><a class="btn" href="tel:+9619220841">Call +961 9 220841</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jeita%20Grotto">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="attraction" data-name="National Museum of Beirut">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/a/ab/Beirut_Museum.jpg" alt="National Museum" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">National Museum of Beirut</div><div class="tag">Indoor, cultural stop</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone</div><div>+961 1 426 703</div><div>Time</div><div>1 to 2 hours</div></div>
+            <div class="row"><a class="btn" href="tel:+9611426703">Call +961 1 426 703</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=National%20Museum%20of%20Beirut">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="attraction" data-name="Harissa Our Lady of Lebanon">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://commons.wikimedia.org/wiki/Special:FilePath/Our%20Lady%20statue%20in%20Harissa%2C%20Lebanon.jpg?width=1280" alt="Harissa" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Harissa - Our Lady of Lebanon</div><div class="tag">Scenic viewpoint</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone</div><div>+961 9 936 075</div><div>Mobile</div><div>+961 71 052 379</div></div>
+            <div class="row"><a class="btn" href="tel:+9619936075">Call +961 9 936 075</a><a class="btn" href="tel:+96171052379">Call +961 71 052 379</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Harissa%20Our%20Lady%20of%20Lebanon">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="attraction" data-name="Byblos Old Souk and Harbor">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Byblos-harbor.jpg" alt="Byblos" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Byblos Old Souk + Harbor</div><div class="tag">Easy day trip</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone</div><div>+961 9 540 001</div><div>Time</div><div>Half day</div></div>
+            <div class="row"><a class="btn" href="tel:+9619540001">Call +961 9 540 001</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Byblos%20Old%20Souk">Open map</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="attraction" data-name="Batroun Old Port Walk">
+          <summary>
+            <div class="thumb"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Batroun_port_IMG_1038.jpg/1280px-Batroun_port_IMG_1038.jpg" alt="Batroun port" onerror="imgFallback(this)"></div>
+            <div class="meta"><div class="name">Batroun Old Port Walk</div><div class="tag">Sunset walk</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="kvs"><div>Phone (info)</div><div>+961 6 642 170</div><div>Time</div><div>1 to 2 hours</div></div>
+            <div class="row"><a class="btn" href="tel:+9616642170">Call +961 6 642 170</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Batroun%20Old%20Port">Open map</a></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAXIS -->
+    <section id="taxis" data-section="taxi">
+      <h2>Taxis</h2>
+      <p class="lead">Simple options with logos.</p>
+
+      <div class="items">
+        <details class="item" data-type="taxi" data-name="Taxi Beirut 1655">
+          <summary>
+            <div class="thumb">
+              <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20Taxi%20Beirut%201655.png?width=256"
+                alt="Taxi Beirut 1655 logo" onerror="imgFallback(this)">
+            </div>
+            <div class="meta"><div class="name">Taxi Beirut 1655</div><div class="tag">Call 1655</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" href="tel:1655">Call 1655</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=Taxi+Beirut+1655">Search</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="taxi" data-name="Charlie Taxi">
+          <summary>
+            <div class="thumb">
+              <img loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                src="https://charlietaxi.com/wp-content/uploads/2021/09/logo.png"
+                alt="Charlie Taxi logo" onerror="imgFallback(this)">
+            </div>
+            <div class="meta"><div class="name">Charlie Taxi</div><div class="tag">Professional taxi service</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://charlietaxi.com/">Website</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=Charlie+Taxi+Lebanon">Search</a></div>
+          </div>
+        </details>
+
+        <details class="item" data-type="taxi" data-name="Allo Taxi">
+          <summary>
+            <div class="thumb">
+              <img loading="lazy" decoding="async"
+                src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='180'%3E%3Crect%20width='100%25'%20height='100%25'%20fill='%23f3f4f6'/%3E%3Crect%20x='18'%20y='26'%20width='204'%20height='128'%20rx='20'%20fill='%23111827'/%3E%3Ctext%20x='120'%20y='108'%20text-anchor='middle'%20font-family='Arial'%20font-size='44'%20fill='white'%3EALLO%3C/text%3E%3C/svg%3E"
+                alt="Allo Taxi logo">
+            </div>
+            <div class="meta"><div class="name">Allo Taxi</div><div class="tag">Backup option</div></div>
+            <div class="chev">+</div>
+          </summary>
+          <div class="body">
+            <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=Allo+Taxi+Lebanon">Search</a></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="note">Want me to add phone numbers for every restaurant too? I can, but I will pull them from Google and place them as a big “Call” button for each item.</div>
+    </section>
+
+    <footer>All images have a fallback placeholder so you never see broken thumbnails.</footer>
+  </div>
+
+  <script>
+    const PLACEHOLDER =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1">
+              <stop offset="0" stop-color="#f3f4f6"/>
+              <stop offset="1" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#g)"/>
+          <rect x="40" y="40" width="560" height="340" rx="22" fill="#ffffff" stroke="#e5e7eb"/>
+          <circle cx="140" cy="170" r="44" fill="#111827"/>
+          <rect x="210" y="138" width="320" height="22" rx="11" fill="#111827" opacity=".85"/>
+          <rect x="210" y="176" width="260" height="18" rx="9" fill="#111827" opacity=".55"/>
+          <text x="320" y="285" text-anchor="middle" font-family="Arial" font-size="22" fill="#4b5563">
+            Image not available
+          </text>
+        </svg>
+      `);
+
+    function imgFallback(img){
+      img.onerror = null;
+      img.src = PLACEHOLDER;
+    }
+
+    // + to -
+    document.querySelectorAll("details.item").forEach(d => {
+      const chev = d.querySelector(".chev");
+      const set = () => chev.textContent = d.open ? "−" : "+";
+      d.addEventListener("toggle", set);
+      set();
+    });
+
+    // Search + filter
+    const q = document.getElementById("q");
+    const pills = Array.from(document.querySelectorAll(".pill"));
+    let activeFilter = "all";
+
+    function apply(){
+      const term = (q.value || "").trim().toLowerCase();
+
+      document.querySelectorAll("details.item").forEach(el => {
+        const type = el.getAttribute("data-type");
+        const name = (el.getAttribute("data-name") || "").toLowerCase();
+        const text = (el.innerText || "").toLowerCase();
+
+        const matchFilter = (activeFilter === "all") || (type === activeFilter);
+        const matchTerm = !term || name.includes(term) || text.includes(term);
+
+        el.style.display = (matchFilter && matchTerm) ? "" : "none";
+      });
+
+      document.querySelectorAll("section").forEach(sec => {
+        const hasVisible = Array.from(sec.querySelectorAll("details.item"))
+          .some(x => x.style.display !== "none");
+        sec.style.display = hasVisible ? "" : "none";
+      });
+    }
+
+    q.addEventListener("input", apply);
+    pills.forEach(p => {
+      p.addEventListener("click", () => {
+        pills.forEach(x => x.setAttribute("aria-pressed","false"));
+        p.setAttribute("aria-pressed","true");
+        activeFilter = p.getAttribute("data-filter");
+        apply();
+      });
+    });
+
+    apply();
+  </script>
+</body>
+</html>
